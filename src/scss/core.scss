@@ -126,11 +126,13 @@ small {
   margin-bottom: 1.6rem;
 }
 p,
+.p,
 ul li {
   @extend %shared-body-styles;
   font-size: 1.6rem;
 }
-p {
+p,
+.p {
   margin-bottom: 1rem;
 }
 

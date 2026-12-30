@@ -19,22 +19,13 @@ function CardTarot({ reverseCard, dataImg, dataContent, layoutTitles }) {
     <div id={'tarot-content-' + dataImg + reverseCard}>
       <div className={`card ${showCard}`}>
         <div className="card-body">
-          <p>{layoutTitles}</p>
+          <h2 className="p">{layoutTitles}</h2>
           <div className="mb-1">
-            <button
-              className="btn-drawn-card"
-              onClick={handleVisibility}
-              aria-live="polite"
-              aria-label={cardAriaLabel}
-            >
+            <button className="btn-drawn-card" onClick={handleVisibility} aria-live="polite" aria-label={cardAriaLabel}>
               <div className="flip-card">
                 <div className={'flip-card-inner ' + cardFace}>
                   <div className="flip-card-front">
-                    <img
-                      src="/images/cards/back.svg"
-                      className="card-img"
-                      alt="Back of Tarot Card"
-                    />
+                    <img src="/images/cards/back.svg" className="card-img" alt="Back of Tarot Card" />
                   </div>
                   <div className="flip-card-back">
                     <img
@@ -47,12 +38,7 @@ function CardTarot({ reverseCard, dataImg, dataContent, layoutTitles }) {
               </div>
             </button>
           </div>
-          <CardModal
-            reverseCard={reverseCard}
-            dataImg={dataImg}
-            dataContent={dataContent}
-            modalDeck={true}
-          />
+          <CardModal reverseCard={reverseCard} dataImg={dataImg} dataContent={dataContent} modalDeck={true} />
         </div>
       </div>
     </div>

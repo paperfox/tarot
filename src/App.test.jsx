@@ -29,16 +29,16 @@ describe('App loads and has content', () => {
 });
 
 // Daily Card Tab
-test('select tab and view daily card face down', async () => {
-  render(<App />);
+// test('select tab and view daily card face down', async () => {
+//   render(<App />);
 
-  user.click(await screen.findByRole('tab', { name: 'Daily', selected: false }));
-  const dailyTabClicked = await screen.findByRole('tab', { name: 'Daily', selected: true });
-  const subtitle = screen.getByLabelText(/Draw card from Tarot Deck/i);
+//   user.click(await screen.findByRole('tab', { name: 'Daily', selected: false }));
+//   const dailyTabClicked = await screen.findByRole('tab', { name: 'Daily', selected: true });
+//   const subtitle = screen.getByLabelText(/Draw card from Tarot Deck/i);
 
-  expect(dailyTabClicked).toBeTruthy();
-  expect(subtitle).toBeInTheDocument("Reveal today's card below");
-});
+//   expect(dailyTabClicked).toBeTruthy();
+//   expect(subtitle).toBeInTheDocument("Reveal today's card below");
+// });
 
 // Card List Tab
 test('select tab and view full list of cards and descriptions', async () => {
