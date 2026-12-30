@@ -6,9 +6,10 @@ function CardTarot({ reverseCard, dataImg, dataContent, layoutTitles }) {
   const [showCard, setShowCard] = useState('');
   const [cardAriaLabel, setCardAriaLabel] = useState('Reveal card');
 
+  // must fire before CardDeck returns the flying card to the deck (500ms)
   setTimeout(() => {
     setShowCard('draw-animation-style');
-  }, 550);
+  }, 450);
 
   const handleVisibility = () => {
     setCardFace('show');

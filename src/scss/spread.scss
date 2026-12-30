@@ -1,0 +1,142 @@
+.card-spread {
+  --card-h: calc(var(--card-w) * 30.4 / 17);
+  --card-pad: 1rem;
+  --col-gap: 1.5rem;
+  --row-gap: 1.5rem;
+  --slot-w: calc(var(--card-w) + 2 * var(--card-pad) + 2px);
+  // 2.4rem title + 1rem margin, then 3.8rem for the buttons below the image
+  --slot-h: calc(2 * var(--card-pad) + var(--card-h) + 7.2rem);
+
+  .spread-grid {
+    display: grid;
+    grid-template-columns: repeat(3, var(--slot-w));
+    grid-auto-rows: minmax(var(--slot-h), auto);
+    justify-content: safe center;
+    gap: var(--row-gap) var(--col-gap);
+  }
+
+  [id*='tarot-content-'] .card .card-body {
+    padding: var(--card-pad);
+  }
+
+  .btn-drawn-card {
+    display: block;
+  }
+
+  // --x and --y are the target slot's offset in grid steps from the top middle
+  .draw-card-top {
+    --step-x: calc(var(--slot-w) + var(--col-gap));
+    --step-y: calc(var(--slot-h) + var(--row-gap));
+    // deck top to the first row's card image
+    --base-x: 0px;
+    --base-y: calc(var(--deck-h) + 1.5rem + 1px + var(--card-pad) + 3.4rem);
+    transition: transform 450ms;
+
+    &[class*='draw-animation-']:not(.draw-animation-time) {
+      z-index: 2;
+      transform: translate(
+        calc(var(--base-x) + var(--x, 0) * var(--step-x)),
+        calc(var(--base-y) + var(--y, 0) * var(--step-y))
+      );
+    }
+    &.draw-animation-time {
+      transition-duration: 0ms;
+    }
+  }
+
+  @media (max-width: 991.98px) {
+    --card-pad: 0.4rem;
+    --col-gap: 0.5rem;
+  }
+
+  @media (min-width: 992px) {
+    --deck-gap: 3rem;
+
+    display: grid;
+    // zero-width spread column keeps the deck centered until a card is drawn
+    grid-template-columns: var(--card-w) 0px;
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'deck spread'
+      'reset spread';
+    justify-content: center;
+    align-items: start;
+    transition:
+      grid-template-columns 450ms,
+      column-gap 450ms;
+
+    &:has(.spread-grid) {
+      grid-template-columns: var(--card-w) calc(3 * var(--slot-w) + 2 * var(--col-gap));
+      column-gap: var(--deck-gap);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+
+    .spread-deck {
+      grid-area: deck;
+    }
+    .spread-grid {
+      grid-area: spread;
+    }
+    .spread-reset {
+      grid-area: reset;
+      justify-self: center;
+    }
+
+    .draw-card-top {
+      --base-x: calc(var(--card-w) + var(--deck-gap) + var(--step-x) + 1px + var(--card-pad));
+      --base-y: calc(1px + var(--card-pad) + 3.4rem);
+    }
+  }
+}
+
+.three-card-spread {
+  .draw-animation-0 {
+    --x: -1;
+  }
+  .draw-animation-2 {
+    --x: 1;
+  }
+}
+
+.four-card-spread {
+  .spread-grid {
+    grid-template-areas:
+      'left top right'
+      'left bottom right';
+  }
+
+  .slot-1 {
+    grid-area: top;
+  }
+  .slot-2 {
+    grid-area: left;
+  }
+  .slot-3 {
+    grid-area: bottom;
+  }
+  .slot-4 {
+    grid-area: right;
+  }
+
+  // keeps the side cards centered before and after they are drawn
+  .slot-2,
+  .slot-4 {
+    align-self: center;
+    height: var(--slot-h);
+  }
+
+  .draw-animation-1 {
+    --x: -1;
+    --y: 0.5;
+  }
+  .draw-animation-2 {
+    --y: 1;
+  }
+  .draw-animation-3 {
+    --x: 1;
+    --y: 0.5;
+  }
+}

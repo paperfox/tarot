@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor, waitForElementToBeRemoved } from '@testing-library/react';
+﻿import { render, screen, fireEvent, waitFor, waitForElementToBeRemoved } from '@testing-library/react';
 import { test, expect } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
@@ -90,4 +90,32 @@ test('deck is reset to shuffled and undrawn', async () => {
   await userEvent.click(resetButton);
 
   expect(screen.queryByRole('heading', { name: 'Past' })).not.toBeInTheDocument();
+});
+
+test('switches spreads and keeps drawn cards', async () => {
+  render(<CardDeck tarotContent={tarotContent} />);
+
+  await userEvent.click(screen.getByRole('button', { name: 'Draw card from Tarot Deck' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Four Card' }));
+
+  expect(screen.getByRole('button', { name: 'Four Card' })).toHaveFocus();
+  expect(screen.queryByRole('heading', { name: 'Past' })).toBeNull();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Three Card' }));
+  expect(screen.getByRole('heading', { name: 'Past' })).toBeInTheDocument();
+});
+
+test('four card spread draws in order, disables the deck and resets', async () => {
+  render(<CardDeck tarotContent={tarotContent} />);
+  const getDeck = () => screen.getByRole('button', { name: /from Four Card Tarot Deck/i });
+
+  await userEvent.click(screen.getByRole('button', { name: 'Four Card' }));
+  for (let i = 0; i < 4; i++) await userEvent.click(getDeck());
+
+  const titles = screen.getAllByRole('heading', { level: 2 }).map((el) => el.textContent);
+  expect(titles).toEqual(['Situation', 'Challenge', 'Advice', 'Outcome']);
+  expect(getDeck()).toBeDisabled();
+
+  await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+  expect(screen.queryAllByRole('heading', { level: 2 })).toHaveLength(0);
 });

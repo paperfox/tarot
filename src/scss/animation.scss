@@ -1,13 +1,18 @@
 /* Tarot Deck Card Stack */
+:root {
+  --card-w: 17rem;
+  --deck-h: 30.4rem;
+}
+
 .flip-card,
 .build-deck,
 .deck-card-stack {
-  width: 17rem;
+  width: var(--card-w);
 }
 
 .build-deck {
   position: relative;
-  height: 30.4rem;
+  height: var(--deck-h);
 
   img {
     &:nth-child(2) {
@@ -84,52 +89,6 @@ button.tarot-deck {
   backface-visibility: hidden;
 }
 
-/* Animate draw */
-#top {
-  transform: translate();
-  transition-duration: 450ms;
-  opacity: 1;
-
-  &.draw-animation-0 {
-    transform: translate(0, 36.1rem);
-  }
-  &.draw-animation-1 {
-    transform: translate(62%, 36.1rem);
-  }
-  &.draw-animation-2 {
-    transform: translate(123%, 36.1rem);
-  }
-
-  @media (max-width: 991.98px) {
-    &.draw-animation-0 {
-      transform: translate(0, 31.7rem);
-    }
-    &.draw-animation-1 {
-      transform: translate(63%, 31.7rem);
-    }
-    &.draw-animation-2 {
-      transform: translate(127%, 31.7rem);
-    }
-  }
-
-  @media (max-width: 575.98px) {
-    &.draw-animation-0 {
-      transform: translate(0, 26.5rem);
-    }
-    &.draw-animation-1 {
-      transform: translate(60%, 26.5rem);
-    }
-    &.draw-animation-2 {
-      transform: translate(119%, 26.5rem);
-    }
-  }
-}
-
-#top.draw-animation-time {
-  transition-delay: 0ms !important;
-  transition-duration: 0ms !important;
-}
-
 [id*='tarot-content-'] .card {
   background-color: transparent;
   border-color: transparent;
@@ -144,6 +103,11 @@ button.tarot-deck {
     .btn-drawn-card {
       opacity: 0;
     }
+    h2,
+    .float-end {
+      opacity: 0;
+      visibility: hidden;
+    }
   }
 
   &.draw-animation-style {
@@ -157,6 +121,14 @@ button.tarot-deck {
       .btn-drawn-card {
         opacity: 1;
         position: relative;
+      }
+      h2,
+      .float-end {
+        opacity: 1;
+        visibility: visible;
+        transition:
+          opacity 0.2s ease 0.15s,
+          visibility 0s 0.15s;
       }
     }
   }
@@ -216,13 +188,9 @@ button.tarot-deck {
 
 /* Responsive */
 @media (min-width: 576px) and (max-width: 991.98px) {
-  .flip-card,
-  .build-deck,
-  .deck-card-stack {
-    width: 15rem;
-  }
-  .build-deck {
-    height: 26rem;
+  :root {
+    --card-w: 15rem;
+    --deck-h: 26rem;
   }
   .daily-description.width {
     width: 65%;
@@ -236,13 +204,9 @@ button.tarot-deck {
 }
 
 @media (max-width: 575.98px) {
-  .flip-card,
-  .build-deck,
-  .deck-card-stack {
-    width: 12rem;
-  }
-  .build-deck {
-    height: 20.8rem;
+  :root {
+    --card-w: 12rem;
+    --deck-h: 20.8rem;
   }
 
   button.btn-daily,
@@ -258,10 +222,8 @@ button.tarot-deck {
 }
 
 @media (max-width: 431.98px) {
-  .flip-card,
-  .build-deck,
-  .deck-card-stack {
-    width: 10rem;
+  :root {
+    --card-w: 10rem;
   }
   button.tarot-deck p {
     width: 95%;

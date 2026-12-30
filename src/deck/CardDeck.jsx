@@ -1,119 +1,118 @@
 import { useState } from 'react';
 import CardTarot from './CardTarot';
+import SpreadToggle from './SpreadToggle';
 
-function CardDeck({ tarotContent }) {
-  const [createCard, setCreateCard] = useState([]);
+const layouts = [
+  {
+    id: 'three',
+    label: 'Three Card',
+    heading: 'Three Card Draw',
+    titles: ['Past', 'Present', 'Future'],
+    deckName: 'Tarot Deck',
+    className: 'three-card-spread'
+  },
+  {
+    id: 'four',
+    label: 'Four Card',
+    heading: 'Four Card Draw',
+    // draw order: top, left, bottom, right
+    titles: ['Situation', 'Challenge', 'Advice', 'Outcome'],
+    deckName: 'Four Card Tarot Deck',
+    className: 'four-card-spread'
+  }
+];
+
+function Spread({ tarotContent, titles, deckName, className }) {
+  const [drawnCards, setDrawnCards] = useState([]);
   const [animateCard, setAnimateCard] = useState('');
-  const [deckLabel, setDeckLabel] = useState('');
-  const [counter, setCounter] = useState(0);
   const [deck, setDeck] = useState([...tarotContent]);
 
-  const drawTitles = [
-    {
-      id: 'three-card-past',
-      title: 'Past',
-    },
-    {
-      id: 'three-card-present',
-      title: 'Present',
-    },
-    {
-      id: 'three-card-future',
-      title: 'Future',
-    },
-  ];
+  const counter = drawnCards.length;
+  const isComplete = counter === titles.length;
+  const deckLabel = counter === 0 ? '' : counter >= titles.length - 1 ? 'final ' : 'another ';
 
   const handleClick = () => {
-    let min = 1;
-    let max = deck.length - 2;
+    if (isComplete) return;
 
-    let randomInt = Math.trunc(Math.random() * (max - min));
-    let randomBinary = Math.trunc(Math.random() * 2 + 1);
+    const randomInt = Math.floor(Math.random() * deck.length);
+    const randomBinary = Math.floor(Math.random() * 2) + 1;
 
-    if (deck.length > 75) {
-      // creates drawn card in either upright or reversed position
-      setCreateCard([
-        ...createCard,
-        {
-          id: randomInt,
-          reverseCard: '_' + randomBinary,
-          tarotText: deck[randomInt],
-        },
-      ]);
+    setDrawnCards([...drawnCards, { reverseCard: '_' + randomBinary, tarotText: deck[randomInt] }]);
+    setDeck(deck.filter((_, index) => index !== randomInt));
 
-      // animate on card draw
-      setAnimateCard(`draw-animation-${counter}`);
-      setTimeout(() => {
-        setAnimateCard('draw-animation-time');
-      }, 500);
-
-      // removes drawn card from deck
-      deck.splice(randomInt, 1);
-
-      // counts cards drawn
-      setCounter(counter + 1);
-
-      // enhances screenreader experience
-      if (counter === 0) {
-        setDeckLabel('another ');
-      } else if (counter === 1) {
-        setDeckLabel('final ');
-      }
-    }
+    setAnimateCard(`draw-animation-${counter}`);
+    setTimeout(() => {
+      setAnimateCard('draw-animation-time');
+    }, 500);
   };
 
   const handleClickReset = () => {
-    setCreateCard([]);
+    setDrawnCards([]);
     setAnimateCard('');
-    setCounter(0);
-    setDeckLabel('');
     setDeck([...tarotContent]);
   };
 
   return (
-    <div className="container text-center">
-      <h1>Three Card Draw</h1>
-      <div className="mb-1-half">
+    <div className={`card-spread ${className}`}>
+      <div className="spread-deck flex-center mb-1-half">
         <button
           className="tarot-deck"
           onClick={handleClick}
           aria-live="polite"
-          aria-label={'Draw ' + deckLabel + 'card from Tarot Deck'}
-          disabled={counter === 3 ? true : false}
+          aria-label={`Draw ${deckLabel}card from ${deckName}`}
+          disabled={isComplete}
         >
-          <div className="flex-center">
-            <div className="mx-1-half build-deck">
-              <p>Draw a Card</p>
-              {Array.from({ length: 5 }, (_, i) => i).map((el) => (
-                <img src="/images/cards/back.svg" key={el} className="deck-card-stack" alt="" />
-              ))}
-              <img
-                src="/images/cards/back.svg"
-                className={`deck-card-stack ${animateCard}`}
-                alt=""
-                id="top"
-              />
-            </div>
+          <div className="build-deck">
+            <p>Draw a Card</p>
+            {Array.from({ length: 5 }, (_, i) => (
+              <img src="/images/cards/back.svg" key={i} className="deck-card-stack" alt="" />
+            ))}
+            <img src="/images/cards/back.svg" className={`deck-card-stack draw-card-top ${animateCard}`} alt="" />
           </div>
         </button>
       </div>
-      <div className="flex-center gap-1-half-sm mb-1-half">
-        {createCard.map((exampleCard, index) => {
-          return (
-            <CardTarot
-              layoutTitles={drawTitles[index].title}
-              key={exampleCard.tarotText.cardValue}
-              dataImg={exampleCard.tarotText.cardValue}
-              dataContent={exampleCard.tarotText}
-              reverseCard={exampleCard.reverseCard}
-            />
-          );
-        })}
-      </div>
+      {counter > 0 && (
+        <div className="spread-grid mb-1-half">
+          {titles.map((title, index) => {
+            const card = drawnCards[index];
+            return (
+              <div className={`spread-slot slot-${index + 1}`} key={title}>
+                {card && (
+                  <CardTarot
+                    layoutTitles={title}
+                    key={card.tarotText.cardValue}
+                    dataImg={card.tarotText.cardValue}
+                    dataContent={card.tarotText}
+                    reverseCard={card.reverseCard}
+                  />
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
 
-      <button className="btn-primary mb-1-half" onClick={handleClickReset}>
+      <button className="spread-reset btn-primary mb-1-half" onClick={handleClickReset}>
         Reset
       </button>
+    </div>
+  );
+}
+
+function CardDeck({ tarotContent }) {
+  const [selected, setSelected] = useState('three');
+  const { heading } = layouts.find(({ id }) => id === selected);
+
+  return (
+    <div className="container text-center">
+      <h1>{heading}</h1>
+      <SpreadToggle options={layouts} selected={selected} onSelect={setSelected} />
+      {/* Hidden rather than unmounted so each reading survives switching */}
+      {layouts.map(({ id, titles, deckName, className }) => (
+        <div className="spread-panel" key={id} hidden={selected !== id}>
+          <Spread tarotContent={tarotContent} titles={titles} deckName={deckName} className={className} />
+        </div>
+      ))}
     </div>
   );
 }
