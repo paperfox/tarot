@@ -6,7 +6,7 @@ Single page app with some dependency on paperfox.github.io for non-essential ima
 
 ### Prerequisites
 
-- Node.js (version v20.0.0 or higher recommended)
+- Node.js (version 22.19.0 or higher recommended)
 - npm (version 9.0.0 recommended)
 
 ### Getting Running
@@ -24,8 +24,6 @@ git clone https://github.com/paperfox/tarot.git
 ```bash
 $ npm install
 ```
-
-
 
 ## Commands
 
@@ -48,4 +46,3 @@ $ npm run deploy
 ```
 
 [Live site](https://paperfox.github.io/tarot/ 'Paperfox Tarot App')
-

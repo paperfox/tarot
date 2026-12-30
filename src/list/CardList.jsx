@@ -19,7 +19,7 @@ function CardList({ tarotContent }) {
   const filterButtons = [
     { label: 'Completed', status: 'Complete' },
     { label: 'Drafts', status: 'Draft' },
-    { label: 'Placeholders', status: 'None' },
+    { label: 'Placeholders', status: 'None' }
   ];
 
   return (
@@ -31,11 +31,7 @@ function CardList({ tarotContent }) {
           <ButtonToolbar aria-label="Toolbar with button groups" className="flex-center">
             <ButtonGroup className="mr-half">
               {filterButtons.map((button) => (
-                <Button
-                  variant="primary"
-                  onClick={() => handleClickFilter(button.status)}
-                  key={button.label}
-                >
+                <Button variant="primary" onClick={() => handleClickFilter(button.status)} key={button.label}>
                   {button.label}
                 </Button>
               ))}
@@ -48,8 +44,7 @@ function CardList({ tarotContent }) {
           </ButtonToolbar>
           <p className="text-center">
             <small>
-              Cards matching filter:{' '}
-              {filteredCards.length === 83 ? filteredCards.length - 5 : filteredCards.length}
+              Cards matching filter: {filteredCards.length === 83 ? filteredCards.length - 5 : filteredCards.length}
             </small>
           </p>
         </div>
@@ -77,9 +72,7 @@ function CardList({ tarotContent }) {
         <div className="list-right">
           {tarotFull.map((sectionHeading, index) => (
             <Fragment key={index}>
-              {sectionHeading.id && (
-                <SectionDesc sectionData={sectionHeading} key={sectionHeading.id} />
-              )}
+              {sectionHeading.id && <SectionDesc sectionData={sectionHeading} key={sectionHeading.id} />}
               {/* {console.log(sectionHeading)} */}
               {filteredCards
                 .filter((desc) => desc.title.includes(sectionHeading.title || null))
