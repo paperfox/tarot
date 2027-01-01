@@ -5,6 +5,7 @@
 @import './animation';
 @import './spacing.scss';
 @import './spread';
+@import './tooltip';
 
 /* Buttons and Nav Tabs */
 .btn-group > {
@@ -70,6 +71,11 @@ button {
   &:focus-visible {
     outline: $dotted-border;
     outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    pointer-events: none;
   }
 }
 

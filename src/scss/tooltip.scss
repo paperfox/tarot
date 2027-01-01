@@ -1,0 +1,25 @@
+// based on https://www.w3schools.com/css/css_tooltip.asp
+.info-tooltip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.5rem;
+  margin-top: 0.25rem;
+
+  .info-tooltip-text {
+    visibility: hidden;
+    position: absolute;
+    top: 100%;
+    right: -1rem;
+    z-index: 1;
+    width: 16rem;
+    padding: 0.5rem 0.8rem;
+    border-radius: 0.25rem;
+    background-color: rgb(var(--black));
+  }
+
+  &:hover .info-tooltip-text,
+  &.open .info-tooltip-text {
+    visibility: visible;
+  }
+}

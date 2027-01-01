@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import CardTarot from './CardTarot';
 import SpreadToggle from './SpreadToggle';
 
@@ -19,8 +19,38 @@ const layouts = [
     titles: ['Situation', 'Challenge', 'Advice', 'Outcome'],
     deckName: 'Four Card Tarot Deck',
     className: 'four-card-spread'
+  },
+  {
+    id: 'celtic',
+    label: 'Celtic Cross',
+    heading: 'Celtic Cross Draw',
+    // positions 7-10 form the staff, dealt bottom to top
+    titles: [
+      'Present',
+      'Challenge',
+      'Foundation',
+      'Recent Past',
+      'Goal',
+      'Near Future',
+      'Self',
+      'Environment',
+      'Hopes and Fears',
+      'Outcome'
+    ],
+    deckName: 'Celtic Cross Tarot Deck',
+    className: 'celtic-cross-spread',
+    wideOnly: true
   }
 ];
+
+const narrowQuery = '(max-width: 989.98px)';
+// matchMedia is missing in jsdom
+const getIsNarrow = () => window.matchMedia?.(narrowQuery).matches ?? false;
+const subscribeToWidth = (onChange) => {
+  const query = window.matchMedia?.(narrowQuery);
+  query?.addEventListener('change', onChange);
+  return () => query?.removeEventListener('change', onChange);
+};
 
 function Spread({ tarotContent, titles, deckName, className }) {
   const [drawnCards, setDrawnCards] = useState([]);
@@ -101,15 +131,18 @@ function Spread({ tarotContent, titles, deckName, className }) {
 
 function CardDeck({ tarotContent }) {
   const [selected, setSelected] = useState('three');
-  const { heading } = layouts.find(({ id }) => id === selected);
+  const isNarrow = useSyncExternalStore(subscribeToWidth, getIsNarrow);
+  const options = layouts.map((layout) => ({ ...layout, disabled: isNarrow && layout.wideOnly }));
+  // falls back without changing the selection, so widening the screen restores it
+  const active = options.find(({ id, disabled }) => id === selected && !disabled) ?? options[0];
 
   return (
     <div className="container text-center">
-      <h1>{heading}</h1>
-      <SpreadToggle options={layouts} selected={selected} onSelect={setSelected} />
+      <h1>{active.heading}</h1>
+      <SpreadToggle options={options} selected={active.id} onSelect={setSelected} />
       {/* Hidden rather than unmounted so each reading survives switching */}
       {layouts.map(({ id, titles, deckName, className }) => (
-        <div className="spread-panel" key={id} hidden={selected !== id}>
+        <div className="spread-panel" key={id} hidden={active.id !== id}>
           <Spread tarotContent={tarotContent} titles={titles} deckName={deckName} className={className} />
         </div>
       ))}

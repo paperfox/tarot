@@ -35,9 +35,10 @@
     &[class*='draw-animation-']:not(.draw-animation-time) {
       z-index: 2;
       transform: translate(
-        calc(var(--base-x) + var(--x, 0) * var(--step-x)),
-        calc(var(--base-y) + var(--y, 0) * var(--step-y))
-      );
+          calc(var(--base-x) + var(--x, 0) * var(--step-x)),
+          calc(var(--base-y) + var(--y, 0) * var(--step-y) + var(--shift-y, 0px))
+        )
+        rotate(var(--turn, 0deg));
     }
     &.draw-animation-time {
       transition-duration: 0ms;
@@ -138,5 +139,191 @@
   .draw-animation-3 {
     --x: 1;
     --y: 0.5;
+  }
+}
+
+.celtic-cross-spread {
+  // clears the sideways crossing card, which overhangs its slot
+  --col-gap: calc(var(--card-w) * 0.4);
+  // extra 3.2rem holds the crossing card's title under the center card
+  --slot-h: calc(2 * var(--card-pad) + var(--card-h) + 10.4rem);
+  // the staff is packed tighter than the cross; 1.65 is the card art's real aspect ratio
+  --staff-h: calc(var(--card-w) * 1.65 + 6.4rem);
+  --staff-gap: 0.6rem;
+  --staff-step: calc(var(--staff-h) + var(--staff-gap));
+  // centers the three-card-tall cross against the taller staff
+  --cross-offset: calc((4 * var(--staff-h) + 3 * var(--staff-gap) - 3 * var(--slot-h) - 2 * var(--row-gap)) / 2);
+  --grid-w: calc(4 * var(--slot-w) + 3 * var(--col-gap));
+  container-type: inline-size;
+
+  .spread-grid {
+    grid-template-columns: repeat(4, var(--slot-w));
+    grid-template-rows:
+      var(--cross-offset) var(--slot-h) var(--row-gap) var(--slot-h) var(--row-gap) var(--slot-h)
+      var(--cross-offset);
+    row-gap: 0;
+  }
+
+  .slot-1,
+  .slot-2 {
+    grid-area: 4 / 2;
+  }
+  .slot-3 {
+    grid-area: 6 / 2;
+  }
+  .slot-4 {
+    grid-area: 4 / 1;
+  }
+  .slot-5 {
+    grid-area: 2 / 2;
+  }
+  .slot-6 {
+    grid-area: 4 / 3;
+  }
+
+  .slot-7,
+  .slot-8,
+  .slot-9,
+  .slot-10 {
+    grid-area: 1 / 4 / -1;
+    align-self: start;
+    height: var(--staff-h);
+    margin-top: calc(var(--row) * var(--staff-step));
+
+    [id*='tarot-content-'] .card .card-body {
+      padding-block: 0.4rem;
+
+      > h2 {
+        margin-bottom: 0.4rem;
+      }
+
+      > .mb-1 {
+        margin-bottom: 0.2rem !important;
+      }
+    }
+  }
+  .slot-7 {
+    --row: 3;
+  }
+  .slot-8 {
+    --row: 2;
+  }
+  .slot-9 {
+    --row: 1;
+  }
+  .slot-10 {
+    --row: 0;
+  }
+
+  // the crossing card sits over card 1, so only its own buttons take clicks
+  .slot-2 {
+    z-index: 1;
+    pointer-events: none;
+
+    button {
+      pointer-events: auto;
+    }
+
+    [id*='tarot-content-'] .card {
+      background-color: transparent;
+      border-color: transparent;
+    }
+
+    .card-body {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-content: flex-start;
+      column-gap: 0.4rem;
+
+      > .mb-1 {
+        flex-basis: 100%;
+        margin-top: 3.4rem;
+        margin-bottom: 3.8rem !important;
+      }
+
+      > h2 {
+        order: 1;
+        margin-bottom: 0;
+      }
+
+      > .float-end {
+        order: 2;
+      }
+    }
+
+    .btn-drawn-card {
+      rotate: 90deg;
+    }
+  }
+
+  // --x counts columns from the second one, --y counts cross rows
+  .draw-animation-0,
+  .draw-animation-1,
+  .draw-animation-2,
+  .draw-animation-3,
+  .draw-animation-4,
+  .draw-animation-5 {
+    --shift-y: var(--cross-offset);
+  }
+  .draw-animation-0 {
+    --y: 1;
+  }
+  .draw-animation-1 {
+    --y: 1;
+    --turn: 90deg;
+  }
+  .draw-animation-2 {
+    --y: 2;
+  }
+  .draw-animation-3 {
+    --x: -1;
+    --y: 1;
+  }
+  .draw-animation-5 {
+    --x: 1;
+    --y: 1;
+  }
+  .draw-animation-6 {
+    --row: 3;
+  }
+  .draw-animation-7 {
+    --row: 2;
+  }
+  .draw-animation-8 {
+    --row: 1;
+  }
+  .draw-animation-9 {
+    --row: 0;
+  }
+  .draw-animation-6,
+  .draw-animation-7,
+  .draw-animation-8,
+  .draw-animation-9 {
+    --x: 2;
+    // the staff's tighter padding and title margin put its images higher
+    --shift-y: calc(var(--row) * var(--staff-step) - var(--card-pad) - 0.2rem);
+  }
+
+  // too narrow for the deck beside four full-size columns, so the deck stacks above
+  @media (max-width: 1259.98px) {
+    display: block;
+    overflow-x: clip;
+
+    .spread-grid {
+      overflow-x: auto;
+    }
+
+    .draw-card-top {
+      // the grid starts at the left edge once it is wider than the spread
+      --base-x: calc(var(--step-x) + var(--slot-w) / 2 - min(var(--grid-w), 100cqw) / 2);
+      --base-y: calc(var(--deck-h) + 1.5rem + 1px + var(--card-pad) + 3.4rem);
+    }
+  }
+
+  @media (min-width: 1260px) {
+    &:has(.spread-grid) {
+      grid-template-columns: var(--card-w) var(--grid-w);
+    }
   }
 }
